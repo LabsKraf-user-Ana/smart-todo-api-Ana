@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart To-Do AI Predictor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #d69ac8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgb(239, 231, 231);
+            width: 460px;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+
+        p {
+            color: #6b7280;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin-top: 20px;
+            padding: 14px;
+            border: 1px solid #ccc7c7;
+            border-radius: 12px;
+            resize: none;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 18px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #cf42bf;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #6f097e;
+        }
+
+        .result {
+            margin-top: 24px;
+            padding: 18px;
+            background: #eff6ff;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .priority {
+            font-size: 26px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .confidence {
+            margin-top: 8px;
+            color: #374151;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Smart To-Do AI Predictor</h1>
+        <p>Enter a task and the AI model will predict its priority.</p>
+
+        <textarea id="taskInput" placeholder="Example: Fix production bug"></textarea>
+
+        <button onclick="predictPriority()">Predict Priority</button>
+
+        <div id="result" class="result">
+            <div id="priority" class="priority"></div>
+            <div id="confidence" class="confidence"></div>
+        </div>
+
+        <div id="error" class="error"></div>
+    </div>
+
+    <script>
+        async function predictPriority() {
+            const task = document.getElementById("taskInput").value;
+            const resultDiv = document.getElementById("result");
+            const priorityDiv = document.getElementById("priority");
+            const confidenceDiv = document.getElementById("confidence");
+            const errorDiv = document.getElementById("error");
+
+            resultDiv.style.display = "none";
+            errorDiv.textContent = "";
+
+            if (!task.trim()) {
+                errorDiv.textContent = "Please enter a task.";
+                return;
+            }
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ task: task })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorDiv.textContent = data.error || "Something went wrong.";
+                    return;
+                }
+
+                priorityDiv.textContent = `Priority: ${data.priority}`;
+                confidenceDiv.textContent = `Confidence: ${data.confidence}`;
+                resultDiv.style.display = "block";
+
+            } catch (error) {
+                errorDiv.textContent = "Could not connect to the API.";
+            }
+        }
+    </script>
+</body>
+</html>

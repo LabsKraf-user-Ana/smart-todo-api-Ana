@@ -1,0 +1,8 @@
+{
+  "required_fields": ["priority", "confidence"],
+  "priority_values": ["High", "Medium", "Low"],
+  "aliases": {
+    "priority": ["level", "urgency", "rank"],
+    "confidence": ["score", "probability", "certainty"]
+  }
+}
